@@ -86,16 +86,16 @@ If an element has no good accessible name, prefer fixing the view (a label, an `
 cd e2e
 npm run lint && npm run typecheck && npm run format:check   # npm run format fixes formatting
 npx playwright test tests/regression/<spec>.spec.ts          # the spec you touched
-npx playwright test tests/regression/<spec>.spec.ts --repeat-each=3   # catches re-run and timing problems
+npx playwright test tests/regression/<spec>.spec.ts --repeat-each=3 --workers=1   # catches re-run and timing problems; one worker, so the copies don't share data at the same time
 npm test                                                      # the whole suite before finishing
 ```
 
 Playwright starts `bin/e2e-server` itself (fresh seeded `storage/e2e.sqlite3` on port 3100), or reuses one already running locally **without reseeding**. If you changed seeds, views, routes or Ruby code, stop the old server first so the run gets fresh data and code. If you also changed Rails code, run `bin/rails test` from the repo root.
 
-**Stop the server when done**, by port (Puma renames its process, so don't search by name):
+**Stopping the server.** Playwright stops a server it started. If you started one yourself, stop it when done, by port (Puma renames its process, so don't search by name). Leave a server that was already running before you began, unless you need fresh data or code:
 
 ```bash
-lsof -ti tcp:3100 | xargs kill; sleep 1; lsof -ti tcp:3100 || echo "port 3100 free"
+lsof -ti tcp:3100 -sTCP:LISTEN | xargs kill; sleep 1; lsof -ti tcp:3100 -sTCP:LISTEN || echo "port 3100 free"
 ```
 
 ## Debugging a failure
@@ -120,7 +120,7 @@ Work out *which* kind of failure it is before changing anything. Don't "fix" a t
 | axe failure | The page broke an accessibility rule; the message names the rule and element | Fix the view, not the test |
 
 4. **Decide whether the test or the app is wrong.** If the app misbehaves, say so and fix the app (or report it) rather than changing the test to match the bug.
-5. **After the fix,** rerun the spec with `--repeat-each=3`, then the full suite, then stop the server.
+5. **After the fix,** rerun the spec with `--repeat-each=3 --workers=1`, then the full suite, then stop any server you started.
 
 ## Before you finish
 
@@ -130,4 +130,4 @@ Work out *which* kind of failure it is before changing anything. Don't "fix" a t
 - [ ] Products and accounts claimed in `libs/constants.ts` (and seeds/auth files for a new account).
 - [ ] Lint, typecheck, format check and the touched specs pass, twice in a row.
 - [ ] README "What's tested" updated if coverage changed.
-- [ ] Port 3100 is free.
+- [ ] Any server you started yourself is stopped.
