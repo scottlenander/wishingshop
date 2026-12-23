@@ -12,11 +12,12 @@ import { AUTH_FILES } from '../../libs/auth'
 import { PRODUCTS, USERS } from '../../libs/constants'
 import { TestData } from '../../libs/testData'
 
-// Changes its stock; claimed in libs/constants.ts.
+// Added to the cart, not bought, so its stock doesn't change. Add this spec to its usedBy.
 const PRODUCT = PRODUCTS.CHINOS.name
-const CUSTOMER = USERS.checkout
+// This spec's own account: see "Adding a test account" below.
+const CUSTOMER = USERS.<name>
 
-test.use({ storageState: AUTH_FILES.checkout })
+test.use({ storageState: AUTH_FILES.<name> })
 
 test('a customer changes the quantity in their cart', async ({ page, request }) => {
   const mainPage = new MainPage(page)
