@@ -75,4 +75,4 @@ group :test do
 end
 
 # CSV parsing for product imports (no longer loaded by default since Ruby 3.4)
-gem "csv", "~> 3.3"
+gem "csv", "~> 3.4"
